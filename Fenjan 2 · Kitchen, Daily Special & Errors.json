@@ -1,0 +1,923 @@
+{
+  "name": "Fenjan 2 · Kitchen, Daily Special & Errors",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Fenjan kitchen · update an order",
+        "formDescription": "The\ncustomer gets a Messenger/Instagram message as soon\nas you submit.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "order_id",
+              "placeholder": " F-261119-AB12",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "status",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "preparing"
+                  },
+                  {
+                    "option": "ready"
+                  },
+                  {
+                    "option": "out_for_delivery"
+                  },
+                  {
+                    "option": "cancelled"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "note",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "path": "https://gauntlet-stopped-disperser.ngrok-free.dev/form/fenjan-kitchen"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -640,
+        -624
+      ],
+      "id": "05b8835f-2fed-47b3-bbb8-87e3bc3c522b",
+      "name": "Kitchen Update",
+      "webhookId": "d431031f-6c62-4231-91d7-2d97514d3a09"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1266025211,
+          "mode": "list",
+          "cachedResultName": "Orders"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "order_id",
+              "lookupValue": "={{ String($json.order_id || '').trim().toUpperCase() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -416,
+        -624
+      ],
+      "id": "c9ed3ed8-0ff3-4534-9455-798b9396198d",
+      "name": "Find Order",
+      "alwaysOutputData": true,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $('Kitchen Update').first().json;\nconst id = String(f.order_id || '').trim().toUpperCase(), status = f.status, note = String(f.note || '').trim().slice(0, 300);\nconst o = $input.all().map(i => i.json).find(r => String(r.order_id || '').toUpperCase() === id);\nconst problems = [];\n\nif (!/^F-\\d{6}-[A-Z0-9]{4}$/.test(id)) problems.push('Order ID should look like F-261119-AB12');\nelse if (!o) problems.push(`Order ${id} was not found in the Orders sheet`);\nelse if (['cancelled'].includes(o.status) && status !== 'cancelled') problems.push(`Order ${id} is already cancelled`);\nif (o && status === 'out_for_delivery' && o.fulfilment !== 'delivery') problems.push(`Order ${id} is a pickup order`);\n\nconst ar = o?.language === 'ar';\nconst t = (en, a) => ar ? a : en;\nconst msgs = {\n  preparing: t(`👩‍🍳 We are preparing your order ${id} now.`, `👩‍🍳 بنحضّر طلبك ${id} دلوقتي.`),\n  ready: t(`☕ Your order ${id} is ready for pickup! See you at Fenjan.`, `☕ طلبك ${id} جاهز للاستلام! مستنيينك في فنجان.`),\n  out_for_delivery: t(`🛵 Your order ${id} is on the way to ${o?.address || 'you'}.`, `🛵 طلبك ${id} في الطريق ليك على ${o?.address || 'عنوانك'}.`),\n  cancelled: t(`😔 Sorry, we had to cancel order ${id}. Reply here and we will sort it out.`, `😔 للأسف اضطرينا نلغي الطلب ${id}. رد علينا هنا وهنحلها.`),\n};\n\nreturn [{\n  json: {\n    ok: problems.length === 0,\n    problems,\n    order_id: id,\n    status,\n    customer_id: o?.customer_id || '',\n    platform: o?.platform || '',\n    message: (msgs[status] || '') + (note ? '\\n' + note : ''),\n    now: $now.setZone('Africa/Cairo').toFormat('yyyy-MM-dd HH:mm')\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -192,
+        -624
+      ],
+      "id": "4b81dacd-997a-4bd3-abb8-9d21346d90d4",
+      "name": "Check Order"
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Check Order').first().json;\nreturn [{ json: { order_id: c.order_id, status: c.status, updated_at: c.now } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        -704
+      ],
+      "id": "47d0a568-49d9-4dba-962a-bbe3bca2cb82",
+      "name": "Status Row"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1266025211,
+          "mode": "list",
+          "cachedResultName": "Orders"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "order_id"
+          ],
+          "schema": [
+            {
+              "id": "order_id",
+              "displayName": "order_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "platform",
+              "displayName": "platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_id",
+              "displayName": "customer_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "language",
+              "displayName": "language",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "items",
+              "displayName": "items",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "subtotal_egp",
+              "displayName": "subtotal_egp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "delivery_egp",
+              "displayName": "delivery_egp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "total_egp",
+              "displayName": "total_egp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fulfilment",
+              "displayName": "fulfilment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "address",
+              "displayName": "address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        464,
+        -704
+      ],
+      "id": "7923d9c3-e744-4cae-b48f-a430a6e2c225",
+      "name": "Update Order"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ddf3c779-8be7-443a-97de-e82c9f038fa2",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        32,
+        -624
+      ],
+      "id": "9e5afb62-baaf-470c-abef-e903b098c818",
+      "name": "Order OK?"
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v25.0",
+        "node": "1522508670935918",
+        "edge": "messages",
+        "options": {
+          "queryParametersJson": "={{ JSON.stringify({ messaging_type: 'RESPONSE', recipient: JSON.stringify({ id: $('Check Order').first().json.customer_id }), message: JSON.stringify({ text: $('Check Order').first().json.message }) }) }}"
+        }
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        688,
+        -704
+      ],
+      "id": "fe180865-3a9b-465b-aeee-b4f375e881d1",
+      "name": "Message Customer",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ade476f4-ee37-48a1-a9fe-73e2b21dd3a6",
+              "leftValue": "={{ Number($json.statusCode || 0) < 400 && !$json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        912,
+        -704
+      ],
+      "id": "afb673e4-4e44-4459-a515-76691d530398",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Customer notified ✅",
+        "completionMessage": "={{ 'Order ' + $('Check Order').first().json.order_id + ' is now ' + $('Check Order').first().json.status\n+ ' and the customer got a ' + $('Check Order').first().json.platform + ' message.' }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1136,
+        -768
+      ],
+      "id": "cb333905-a387-4d84-b6db-dfded1ada85e",
+      "name": "Done Page",
+      "webhookId": "dd04c480-b8df-4322-8747-b475c2c9c518"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Status saved, message not sent ",
+        "completionMessage": "={{ 'Order ' + $('Check Order').first().json.order_id + ' was updated, but Meta refused the message (usually the customer has not written in the last 24 hours). Please reply from the page inbox.' }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1104,
+        -592
+      ],
+      "id": "7ef5afea-5a38-4bfd-84c7-bb572b22bcce",
+      "name": "Message Failed Page",
+      "webhookId": "1b7fa613-53fc-4fce-a0de-9e116d4dd6d2"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": " Nothing was changed",
+        "completionMessage": "= {{ 'Please fix: ' +\n$json.problems.join('; ') }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        240,
+        -464
+      ],
+      "id": "77b38382-4885-4c9c-b4b9-4fc52e233334",
+      "name": "Rejected Page",
+      "webhookId": "ea1c5e6d-8d4e-4987-8cd5-96478df2a785"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -624,
+        -288
+      ],
+      "id": "2c14f2a4-8251-45c1-978e-3f3ea4d5560f",
+      "name": "Every Morning 9:00"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1325295385,
+          "mode": "list",
+          "cachedResultName": "Specials"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -400,
+        -288
+      ],
+      "id": "340c5b08-3df6-4c8d-b276-e58fe9ef113d",
+      "name": "Read Specials",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const today = $now.setZone('Africa/Cairo').toFormat('yyyy-MM-dd');\nconst row = $input.all().map(i => i.json).find(r => String(r.date).trim() === today &&\nString(r.posted).trim().toLowerCase() !== 'yes' && String(r.text || '').trim());\nreturn row ? [{ json: { date: today, text: String(row.text).slice(0, 2000) } }] : [];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -176,
+        -288
+      ],
+      "id": "f04b60ea-94b6-42ac-8cc2-a5814412ec52",
+      "name": "Pick Today's Special",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v25.0",
+        "node": "1522508670935918",
+        "edge": "feed",
+        "options": {
+          "queryParametersJson": "={{ JSON.stringify({ message: $json.text }) }}"
+        }
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        48,
+        -288
+      ],
+      "id": "f9ccd3be-50c2-4ef1-bb96-6da8aee4880d",
+      "name": "Post to Facebook Page"
+    },
+    {
+      "parameters": {
+        "jsCode": "if (Number($json.statusCode || 0) >= 400 || $json.error) {\n  throw new Error('Facebook refused the daily post: ' + String($json.error?.message || $json.headers?.['www-authenticate'] || 'unknown reason').slice(0, 300));\n}\nreturn [{\n  json: {\n    date: $(\"Pick Today's Special\").first().json.date,\n    posted: 'yes',\n    post_id: $json.id || ''\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        -288
+      ],
+      "id": "e0676b1f-d407-4333-8dde-f2037328d89d",
+      "name": "Posted Row"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1325295385,
+          "mode": "list",
+          "cachedResultName": "Specials"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $json.date }}",
+            "post_id": "={{ $json.post_id }}",
+            "posted": "={{ $json.posted }}"
+          },
+          "matchingColumns": [
+            "date"
+          ],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "posted",
+              "displayName": "posted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "post_id",
+              "displayName": "post_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        496,
+        -288
+      ],
+      "id": "d2b19b65-2b29-46fa-a7a3-f7b58faf5641",
+      "name": "Mark Posted"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -592,
+        -32
+      ],
+      "id": "fec2353c-f4b8-4045-bd9d-711f90bb973d",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "const e = $json.execution || {}, wf = $json.workflow || {};\nreturn [{\n  json: {\n    time: $now.setZone('Africa/Cairo').toFormat('yyyy-MM-dd HH:mm'),\n    workflow: wf.name || '',\n    node: e.lastNodeExecuted || $json.trigger?.node?.name || '',\n    message: String(e.error?.message || $json.trigger?.error?.message || 'Unknown error').slice(0, 400),\n    execution_url: e.url || ''\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -368,
+        -32
+      ],
+      "id": "e5b7179c-0a92-4ad2-a664-06f9e282183d",
+      "name": "Error Row"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1327591293,
+          "mode": "list",
+          "cachedResultName": "Errors"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "time",
+              "displayName": "time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "execution_url",
+              "displayName": "execution_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -144,
+        -32
+      ],
+      "id": "a6009991-a1b2-4474-8c1c-b9ac2f7a5033",
+      "name": "Log Error",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_CHATID",
+        "text": "={{ '⚠️ Fenjan error in ' + $('Error Row').first().json.workflow + ' → ' + $('Error Row').first().json.node + '\\n' + $('Error Row').first().json.message + '\\n' + $('Error Row').first().json.execution_url }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        -32
+      ],
+      "id": "7e2d782d-d816-4420-af67-29c32ef507e5",
+      "name": "Alert Team",
+      "webhookId": "562f4171-44da-43fa-9f37-1796effe8157"
+    }
+  ],
+  "connections": {
+    "Kitchen Update": {
+      "main": [
+        [
+          {
+            "node": "Find Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Order": {
+      "main": [
+        [
+          {
+            "node": "Check Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Order": {
+      "main": [
+        [
+          {
+            "node": "Order OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status Row": {
+      "main": [
+        [
+          {
+            "node": "Update Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Order OK?": {
+      "main": [
+        [
+          {
+            "node": "Status Row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rejected Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Order": {
+      "main": [
+        [
+          {
+            "node": "Message Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message Customer": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Done Page",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message Failed Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every Morning 9:00": {
+      "main": [
+        [
+          {
+            "node": "Read Specials",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Specials": {
+      "main": [
+        [
+          {
+            "node": "Pick Today's Special",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Today's Special": {
+      "main": [
+        [
+          {
+            "node": "Post to Facebook Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post to Facebook Page": {
+      "main": [
+        [
+          {
+            "node": "Posted Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Posted Row": {
+      "main": [
+        [
+          {
+            "node": "Mark Posted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Error Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Row": {
+      "main": [
+        [
+          {
+            "node": "Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Error": {
+      "main": [
+        [
+          {
+            "node": "Alert Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Africa/Cairo",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "nodeGroups": []
+}

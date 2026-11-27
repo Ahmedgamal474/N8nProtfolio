@@ -119,6 +119,7 @@
     }
     .card h3 { margin-top: 0; margin-bottom: 8px; }
     .card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 16px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn {
       display: inline-block;
       background: var(--primary);
@@ -136,8 +137,10 @@
     .btn.secondary:hover { background: #1e293b; }
     .btn.whatsapp { background: #16a34a; }
     .btn.whatsapp:hover { background: #15803d; }
-    .btn.fenjan { background: var(--fenjan); }
-    .btn.fenjan:hover { background: var(--fenjan-hover); }
+    .btn.facebook { background: #1877f2; }
+    .btn.facebook:hover { background: #166fe5; }
+    .btn.instagram { background: #e1306c; }
+    .btn.instagram:hover { background: #c13584; }
     a.disabled { pointer-events: none; opacity: 0.45; }
     #msgs {
       background: var(--card);
@@ -332,21 +335,19 @@
     <header>
       <div>
         <h1>Fenjan فنجان — Café DM & Kitchen Automation</h1>
-        <p class="subtitle">Messenger & Instagram AI Order-Taker, Persistent Google Sheets Carts, Kitchen Status Form & Daily Specials.</p>
+        <p class="subtitle">Messenger & Instagram AI Order-Taker, Persistent Google Sheets Carts, Kitchen Notifications & Daily Specials.</p>
       </div>
       <span class="badge on">● Messenger + Instagram</span>
     </header>
 
     <div class="grid">
       <div class="card">
-        <h3>1. Customer DM Ordering</h3>
-        <p>Understands Egyptian Arabic, English, and Franco-Arabic DMs on Messenger & Instagram to manage persistent carts and place orders.</p>
-        <a href="#fenjan-workflows" class="btn secondary">See Architecture</a>
-      </div>
-      <div class="card">
-        <h3>2. Kitchen Order Status Form</h3>
-        <p>Staff update orders (preparing, ready, out for delivery, cancelled) via form, automatically notifying the customer in their DM thread.</p>
-        <a id="kitchenLink" href="https://gauntlet-stopped-disperser.ngrok-free.dev/form/fenjan-kitchen" target="_blank" rel="noopener" class="btn fenjan">Open Kitchen Form</a>
+        <h3>Customer DM Ordering</h3>
+        <p>Send a message on Facebook Messenger or Instagram DM in Egyptian Arabic, English, or Franco-Arabic to browse the menu and place an order.</p>
+        <div class="btn-row">
+          <a id="fbLink" href="https://www.facebook.com/share/18wChhAs7c/" target="_blank" rel="noopener" class="btn facebook">Facebook Page</a>
+          <a id="igLink" href="https://www.instagram.com/clips__4455/" target="_blank" rel="noopener" class="btn instagram">Instagram Page</a>
+        </div>
       </div>
     </div>
 
@@ -360,12 +361,12 @@
         <ul>
           <li>Listens to <strong>Instagram & Messenger Triggers</strong>, loads live availability from the <strong>Menu</strong> sheet, and retrieves open customer carts from the <strong>Carts</strong> sheet.</li>
           <li>Uses <strong>Gemini 3.5 Flash</strong> in JSON mode to classify intents (<code>greeting</code>, <code>menu</code>, <code>order</code>, <code>details</code>, <code>confirm</code>, <code>cancel</code>, <code>question</code>, <code>human</code>) across Arabic, English, and Franco-Arabic while computing all prices deterministically from Google Sheets.</li>
-          <li>Enforces Cairo operating hours (08:00–24:00), logs confirmed orders to the <strong>Orders</strong> sheet, alerts the kitchen on <strong>Telegram</strong> with a direct status-update link, and escalates human handoffs.</li>
+          <li>Enforces Cairo operating hours (08:00–24:00), logs confirmed orders to the <strong>Orders</strong> sheet, alerts the kitchen on <strong>Telegram</strong>, and escalates human handoffs.</li>
         </ul>
       </li>
       <li><strong>Fenjan 2 · Kitchen, Daily Special & Errors:</strong>
         <ul>
-          <li><strong>Kitchen Update Form:</strong> Validates order IDs (<code>F-YYMMDD-XXXX</code>) and fulfilment rules, updates order status in Google Sheets, and sends localized DM updates back to the customer.</li>
+          <li><strong>Kitchen Order Updates:</strong> Validates order IDs (<code>F-YYMMDD-XXXX</code>) and fulfilment rules, updates order status in Google Sheets, and sends localized DM updates back to the customer.</li>
           <li><strong>Morning Daily Special (09:00):</strong> Checks the <strong>Specials</strong> sheet for today's scheduled post, publishes it automatically to the Facebook Page feed via Graph API, and marks it posted.</li>
           <li><strong>Error Handler:</strong> Captures failures across both workflows, logs execution URLs and stack details to the <strong>Errors</strong> sheet, and alerts the team on Telegram.</li>
         </ul>
@@ -386,8 +387,9 @@
       chat: "/webhook/768d5f89-81a7-42a6-ab54-dae3e86a4af6/chat",
       applyForm: "/form/c3bc5359-349c-4bfc-93fc-71bfaf16d3b3",
       coachForm: "/form/32ea3593-9626-4352-b367-b7852c6325be",
-      kitchenForm: "/form/fenjan-kitchen",
-      whatsappTestNumber: "15552006068"
+      whatsappTestNumber: "15552006068",
+      facebookPageUrl: "https://www.facebook.com/share/18wChhAs7c/",
+      instagramPageUrl: "https://www.instagram.com/clips__4455/"
     };
 
     function switchProject(proj) {
@@ -407,13 +409,14 @@
 
     $("#applyLink").href = CONFIG.n8nBase + CONFIG.applyForm;
     $("#coachLink").href = CONFIG.n8nBase + CONFIG.coachForm;
-    $("#kitchenLink").href = CONFIG.n8nBase + CONFIG.kitchenForm;
+    $("#fbLink").href = CONFIG.facebookPageUrl;
+    $("#igLink").href = CONFIG.instagramPageUrl;
     $("#waLink").href = "https://wa.me/" + CONFIG.whatsappTestNumber + "?text=" + encodeURIComponent("Panadol 500");
 
     function setStatus(online) {
       $("#status").textContent = online ? "● Online" : "● Offline (Start n8n & ngrok)";
       $("#status").className = "badge " + (online ? "on" : "off");
-      document.querySelectorAll("#applyLink, #coachLink, #kitchenLink").forEach(a => a.classList.toggle("disabled", !online));
+      document.querySelectorAll("#applyLink, #coachLink").forEach(a => a.classList.toggle("disabled", !online));
     }
 
     async function checkStatus() {

@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khabar خبر — Daily Arabic News Podcast</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #131619;
+      --bg-secondary: #191d22;
+      --bg-card: #1e2329;
+      --bg-elevated: #252b33;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text-primary: #f4f5f7;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --coral: #f25c3b;
+      --coral-hover: #ff6b4a;
+      --amber: #f5b041;
+      --teal: #14b8a6;
+      --cream: #f7f3ea;
+      --cream-text: #18181b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(242, 92, 59, 0.08), transparent 36%),
+        radial-gradient(circle at 82% 24%, rgba(245, 176, 65, 0.07), transparent 38%),
+        radial-gradient(circle at 50% 80%, rgba(20, 184, 166, 0.05), transparent 42%);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .ar {
+      font-family: 'Cairo', sans-serif;
+      direction: rtl;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(19, 22, 25, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 800;
+      font-size: 1.25rem;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--cream);
+      color: var(--bg-primary);
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+    }
+
+    .brand-ar {
+      font-family: 'Cairo', sans-serif;
+      color: var(--coral);
+      font-weight: 800;
+      font-size: 1.35rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 64px 0 76px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.95fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.8rem, 5vw, 4.2rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hero-title .ar-word {
+      font-family: 'Cairo', sans-serif;
+      color: var(--coral);
+      font-weight: 800;
+    }
+
+    .hero-desc {
+      font-size: 1.08rem;
+      color: #d1d5db;
+      max-width: 530px;
+      line-height: 1.72;
+      margin-bottom: 30px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .btn-primary {
+      background: var(--coral);
+      color: #fff;
+      border: none;
+      padding: 13px 24px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+      box-shadow: 0 8px 24px rgba(242, 92, 59, 0.28);
+      text-decoration: none;
+    }
+
+    .btn-primary:hover {
+      background: var(--coral-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 13px 22px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s, border-color 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .hero-footnote {
+      font-size: 0.82rem;
+      color: var(--teal);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    /* Hero Broadcast Card */
+    .broadcast-card {
+      background: linear-gradient(160deg, #20252b 0%, #171a1f 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .waveform-box {
+      height: 86px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 12px 6px;
+      margin-bottom: 18px;
+    }
+
+    .wave-bar {
+      flex: 1;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--amber) 0%, var(--coral) 100%);
+      transition: height 0.18s ease, opacity 0.2s ease;
+      min-height: 10px;
+      opacity: 0.85;
+    }
+
+    .broadcast-controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .play-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--coral);
+      color: #fff;
+      border: none;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 6px 20px rgba(242, 92, 59, 0.35);
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .play-circle:hover {
+      transform: scale(1.05);
+      background: var(--coral-hover);
+    }
+
+    .ep-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ep-title-ar {
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      direction: rtl;
+      text-align: right;
+    }
+
+    .ep-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .broadcast-tags {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 16px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .tag-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .upload-wav-label {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-strong);
+      color: var(--amber);
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-weight: 700;
+      transition: background 0.2s;
+    }
+
+    .upload-wav-label:hover {
+      background: rgba(245, 176, 65, 0.14);
+    }
+
+    /* Section Headers */
+    section {
+      padding: 56px 0;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .section-kicker {
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--coral);
+      margin-bottom: 10px;
+    }
+
+    .section-heading {
+      font-size: 1.85rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .section-sub {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      max-width: 640px;
+    }
+
+    /* Section 01: Audio Player + Synced Script */
+    .episode-studio {
+      margin-top: 28px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      overflow: hidden;
+    }
+
+    .player-bar {
+      padding: 20px 26px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--amber), var(--coral));
+      border-radius: 999px;
+      transition: width 0.15s linear;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .speed-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .script-container {
+      padding: 30px 32px;
+      direction: rtl;
+      text-align: right;
+    }
+
+    .script-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .script-label {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--amber);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--coral);
+      display: inline-block;
+    }
+
+    .script-hint {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .script-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .script-line {
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.18rem;
+      line-height: 1.95;
+      color: #cbd5e1;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border-right: 3px solid transparent;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .script-line:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+    }
+
+    .script-line.active {
+      background: rgba(242, 92, 59, 0.16);
+      border-right-color: var(--coral);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 4px 20px rgba(242, 92, 59, 0.12);
+    }
+
+    /* Section 02: How the Editor Thinks */
+    .desk-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .btn-rerun {
+      background: var(--amber);
+      color: #18181b;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s, filter 0.2s;
+      box-shadow: 0 6px 20px rgba(245, 176, 65, 0.24);
+    }
+
+    .btn-rerun:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      border-radius: 18px;
+      padding: 24px 26px;
+      color: #141619;
+    }
+
+    .stat-card.amber {
+      background: var(--amber);
+    }
+
+    .stat-card.teal {
+      background: var(--teal);
+    }
+
+    .stat-card.coral {
+      background: var(--coral);
+      color: #fff;
+    }
+
+    .stat-num {
+      font-size: 2.75rem;
+      font-weight: 800;
+      line-height: 1.05;
+      margin-bottom: 6px;
+    }
+
+    .stat-desc {
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0.92;
+    }
+
+    .stories-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .story-card {
+      background: var(--cream);
+      color: var(--cream-text);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 158px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s ease;
+    }
+
+    .story-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .story-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .story-num {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--coral);
+    }
+
+    .on-air-badge {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #b91c1c;
+      background: rgba(242, 92, 59, 0.14);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .story-headline {
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.55;
+      direction: rtl;
+      text-align: right;
+      color: #18181b;
+      margin-bottom: 14px;
+    }
+
+    .story-sources {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+      direction: rtl;
+    }
+
+    .source-pill {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #52525b;
+      background: rgba(0, 0, 0, 0.06);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    /* Section 03: Workflow Visual & Clean Download */
+    .workflow-showcase {
+      margin-top: 28px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 28px;
+    }
+
+    .pipeline-flow {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+      position: relative;
+    }
+
+    .pipe-step {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px 16px;
+      position: relative;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .pipe-step:hover {
+      border-color: var(--coral);
+      transform: translateY(-2px);
+    }
+
+    .pipe-step-num {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--amber);
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    .pipe-step-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .pipe-step-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .download-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding-top: 22px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .download-info h4 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .download-info p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    footer {
+      padding: 36px 0 48px;
+      border-top: 1px solid var(--border-subtle);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 960px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 42px 0 54px;
+      }
+      .stories-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .pipeline-flow {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid,
+      .stories-grid,
+      .pipeline-flow {
+        grid-template-columns: 1fr;
+      }
+      .nav-links a:not(.back) {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-icon">🎙️</span>
+        <span>Khabar</span>
+        <span class="brand-ar">خبر</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#episode">Episode</a>
+        <a href="#desk">News Desk</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#download">Download</a>
+        <a href="index.html" class="back">← Portfolio</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero" style="border-top: none;">
+      <div>
+        <div class="eyebrow">DAILY AUTOMATED ARABIC PODCAST</div>
+        <h1 class="hero-title">
+          <span>Khabar</span>
+          <span class="ar-word">خبر</span>
+        </h1>
+        <p class="hero-desc">
+          A 2-minute Arabic news podcast that makes itself. Every morning it reads top news feeds, merges the same story across different sources, picks the 5 biggest headlines, writes the script, and reads it aloud.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary" id="heroHearBtn">▶ Hear the episode</button>
+          <a href="#desk" class="btn-secondary">How the editor thinks</a>
+        </div>
+        <div class="hero-footnote">RSS in • radio out • zero manual work ↘</div>
+      </div>
+
+      <!-- Broadcast Audio Card -->
+      <div class="broadcast-card">
+        <div class="waveform-box" id="waveformBox"></div>
+
+        <div class="broadcast-controls">
+          <button class="play-circle" id="heroPlayBtn" aria-label="Play or Pause">▶</button>
+          <div class="ep-meta">
+            <div class="ep-title-ar" id="heroEpTitle">مثال لشكل نشرة خبر</div>
+            <div class="ep-sub">
+              <span id="heroTimer">0:00</span>
+              <span id="heroEpDate">حلقة توضيحية • 1:15</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="broadcast-tags">
+          <div class="tag-group">
+            <span>ARABIC VOICE</span>
+            <span id="heroEpCode">DEMO EPISODE</span>
+            <span>TELEGRAM</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01: Today's Episode & Synced Script -->
+    <section id="episode">
+      <div class="section-kicker">01 • DEMO EPISODE</div>
+      <h2 class="section-heading">Listen & Follow the Broadcast Script</h2>
+      <p class="section-sub">An illustrative script showing the episode format, not real news. Each line highlights automatically as it is read aloud—click any line to jump straight to it.</p>
+
+      <div class="episode-studio">
+        <div class="player-bar">
+          <button class="play-circle" id="studioPlayBtn" style="width:44px;height:44px;font-size:1rem;">▶</button>
+          <div class="progress-wrap">
+            <div class="progress-track" id="progressTrack">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="time-row">
+              <span id="currentTimeLabel">0:00</span>
+              <span id="audioModeLabel">Browser Arabic voice preview</span>
+              <span id="totalTimeLabel">1:15</span>
+            </div>
+          </div>
+          <button class="speed-btn" id="speedBtn">1.0x</button>
+        </div>
+
+        <div class="script-container">
+          <div class="script-header">
+            <div class="script-label">
+              <span class="live-dot"></span>
+              <span>نص النشرة الصوتية</span>
+            </div>
+            <div class="script-hint">اضغط على أي سطر للانتقال إليه مباشرة</div>
+          </div>
+          <div class="script-lines" id="scriptLines"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02: How the Editor Thinks -->
+    <section id="desk">
+      <div class="desk-top">
+        <div>
+          <div class="section-kicker">02 • HOW THE EDITOR THINKS</div>
+          <h2 class="section-heading" style="display:flex;align-items:center;gap:10px;">
+            <span>Khabar</span>
+            <span class="ar" style="color:var(--coral);font-size:1.7rem;">خبر</span>
+          </h2>
+          <p class="section-sub">
+            Stories from the last 24 hours are clustered by keyword overlap and ranked by how many outlets covered them. The editor then picks the 5 that matter most.
+          </p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card amber">
+          <div class="stat-num" id="statScanned">RSS</div>
+          <div class="stat-desc">feeds from the last 24 h</div>
+        </div>
+        <div class="stat-card teal">
+          <div class="stat-num" id="statMerged">15</div>
+          <div class="stat-desc">top stories shortlisted after merging</div>
+        </div>
+        <div class="stat-card coral">
+          <div class="stat-num" id="statPicked">5</div>
+          <div class="stat-desc">picked for the episode</div>
+        </div>
+      </div>
+
+      <div class="stories-grid" id="storiesGrid"></div>
+    </section>
+
+    <!-- 03: Workflow Overview & Clean Download -->
+    <section id="workflow">
+      <div class="section-kicker">03 • WORKFLOW PIPELINE</div>
+      <h2 class="section-heading">How Every Episode Moves From RSS to Broadcast</h2>
+      <p class="section-sub">A visual look at the automated pipeline—and a clean template file ready to import without any private credentials.</p>
+
+      <div class="workflow-showcase" id="download">
+        <div class="pipeline-flow">
+          <div class="pipe-step">
+            <div class="pipe-step-num">STEP 01</div>
+            <div class="pipe-step-title">Ingest Feeds</div>
+            <div class="pipe-step-desc">Triggers daily, reads active RSS sources, and filters out past episodes.</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-step-num">STEP 02</div>
+            <div class="pipe-step-title">Cluster & Score</div>
+            <div class="pipe-step-desc">Merges duplicate coverage across outlets and ranks stories by reach and freshness.</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-step-num">STEP 03</div>
+            <div class="pipe-step-title">Write & Validate</div>
+            <div class="pipe-step-desc">Selects the top 5 stories and checks broadcast pacing (180–420 words).</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-step-num">STEP 04</div>
+            <div class="pipe-step-title">Voice & WAV</div>
+            <div class="pipe-step-desc">Synthesizes clear Arabic narration and encodes a 24kHz WAV master file.</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-step-num">STEP 05</div>
+            <div class="pipe-step-title">Publish & Archive</div>
+            <div class="pipe-step-desc">Sends the audio episode to Telegram, backs up the file, and logs the run.</div>
+          </div>
+        </div>
+
+        <div class="download-strip">
+          <div class="download-info">
+            <h4>Get the Workflow Template</h4>
+            <p>Clean JSON blueprint (<code>Khabar.json</code>) with all credentials stripped out—ready to connect your own keys.</p>
+          </div>
+          <a href="Khabar.json" download="Khabar.json" class="btn-primary">
+            ⬇ Download Khabar.json
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Khabar خبر — Automated Daily Arabic News Broadcast
+    </div>
+  </footer>
+
+  <audio id="realAudioPlayer" preload="metadata"></audio>
+
+  <script>
+    // Illustrative demo content, not real news
+    const EDITIONS = [
+  {
+    "code": "DEMO EPISODE",
+    "dateAr": "حلقة توضيحية • 1:15",
+    "titleAr": "مثال لشكل نشرة خبر",
+    "durationSec": 75,
+    "stats": {
+      "scanned": "RSS",
+      "merged": 15,
+      "picked": 5
+    },
+    "stories": [
+      {
+        "headline": "عنوان توضيحي للخبر الأول",
+        "sources": [
+          "مصدر تجريبي"
+        ]
+      },
+      {
+        "headline": "عنوان توضيحي للخبر الثاني",
+        "sources": [
+          "مصدر تجريبي"
+        ]
+      },
+      {
+        "headline": "عنوان توضيحي للخبر الثالث",
+        "sources": [
+          "مصدر تجريبي"
+        ]
+      },
+      {
+        "headline": "عنوان توضيحي للخبر الرابع",
+        "sources": [
+          "مصدر تجريبي"
+        ]
+      },
+      {
+        "headline": "عنوان توضيحي للخبر الخامس",
+        "sources": [
+          "مصدر تجريبي"
+        ]
+      }
+    ],
+    "scriptLines": [
+      "أهلاً بكم في عرض توضيحي لنشرة خبر، وهذا النص ليس أخباراً حقيقية.",
+      "هنا يظهر الخبر الأول بعد دمج تغطيته من أكثر من مصدر.",
+      "ثم الخبر الثاني، مكتوباً بالعربية الفصحى المبسطة.",
+      "بعده الخبر الثالث في فقرة قصيرة مناسبة للقراءة الصوتية.",
+      "ثم الخبر الرابع بالأسلوب نفسه.",
+      "ويأتي الخبر الخامس ختاماً لأهم العناوين.",
+      "انتهى العرض التوضيحي، شكراً لحسن استماعكم."
+    ]
+  }
+];
+
+    let currentEditionIndex = 0;
+    let isPlaying = false;
+    let elapsedSec = 0;
+    let playbackRate = 1.0;
+    let timerInterval = null;
+    let usingRealAudio = false;
+    let activeLineIdx = -1;
+    let speechRun = 0;
+
+    const realAudio = document.getElementById('realAudioPlayer');
+    const waveformBox = document.getElementById('waveformBox');
+    const heroPlayBtn = document.getElementById('heroPlayBtn');
+    const studioPlayBtn = document.getElementById('studioPlayBtn');
+    const heroHearBtn = document.getElementById('heroHearBtn');
+    const scriptLinesEl = document.getElementById('scriptLines');
+    const storiesGridEl = document.getElementById('storiesGrid');
+    const progressFill = document.getElementById('progressFill');
+    const progressTrack = document.getElementById('progressTrack');
+    const currentTimeLabel = document.getElementById('currentTimeLabel');
+    const totalTimeLabel = document.getElementById('totalTimeLabel');
+    const heroTimer = document.getElementById('heroTimer');
+    const speedBtn = document.getElementById('speedBtn');
+
+    // Build waveform bars
+    const BAR_COUNT = 46;
+    const baseHeights = [];
+    for (let i = 0; i < BAR_COUNT; i++) {
+      const bar = document.createElement('div');
+      bar.className = 'wave-bar';
+      const wave = Math.sin((i / BAR_COUNT) * Math.PI * 3) * 32 + 42;
+      const h = Math.max(14, Math.min(82, Math.round(wave)));
+      baseHeights.push(h);
+      bar.style.height = h + 'px';
+      waveformBox.appendChild(bar);
+    }
+    const waveBars = Array.from(document.querySelectorAll('.wave-bar'));
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${m}:${rem < 10 ? '0' : ''}${rem}`;
+    }
+
+    function getTotalDuration() {
+      if (usingRealAudio && realAudio.duration && !isNaN(realAudio.duration)) {
+        return realAudio.duration;
+      }
+      return EDITIONS[currentEditionIndex].durationSec;
+    }
+
+    function renderEdition(idx) {
+      stopPlayback();
+      currentEditionIndex = idx;
+      const ed = EDITIONS[idx];
+
+      document.getElementById('heroEpTitle').textContent = ed.titleAr;
+      document.getElementById('heroEpDate').textContent = ed.dateAr;
+      document.getElementById('heroEpCode').textContent = ed.code;
+      document.getElementById('statScanned').textContent = ed.stats.scanned;
+      document.getElementById('statMerged').textContent = ed.stats.merged;
+      document.getElementById('statPicked').textContent = ed.stats.picked;
+
+      totalTimeLabel.textContent = formatTime(getTotalDuration());
+      currentTimeLabel.textContent = '0:00';
+      heroTimer.textContent = '0:00';
+      progressFill.style.width = '0%';
+
+      // Render script lines
+      scriptLinesEl.innerHTML = '';
+      ed.scriptLines.forEach((lineText, i) => {
+        const div = document.createElement('div');
+        div.className = 'script-line';
+        div.textContent = lineText;
+        div.addEventListener('click', () => jumpToLine(i));
+        scriptLinesEl.appendChild(div);
+      });
+
+      // Render 5 ON AIR story cards
+      storiesGridEl.innerHTML = '';
+      ed.stories.forEach((story, i) => {
+        const card = document.createElement('div');
+        card.className = 'story-card';
+        const sourcesHtml = story.sources
+          .map(src => `<span class="source-pill">${src}</span>`)
+          .join('');
+        card.innerHTML = `
+          <div>
+            <div class="story-top">
+              <span class="story-num">${i + 1}</span>
+              <span class="on-air-badge">ON AIR</span>
+            </div>
+            <div class="story-headline">${story.headline}</div>
+          </div>
+          <div class="story-sources">${sourcesHtml}</div>
+        `;
+        storiesGridEl.appendChild(card);
+      });
+    }
+
+    function setActiveLine(lineIndex) {
+      if (activeLineIdx === lineIndex) return;
+      activeLineIdx = lineIndex;
+      const nodes = document.querySelectorAll('.script-line');
+      nodes.forEach((el, i) => {
+        if (i === lineIndex) {
+          el.classList.add('active');
+        } else {
+          el.classList.remove('active');
+        }
+      });
+    }
+
+    function speakArabicLine(lineIndex) {
+      if (usingRealAudio || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const ed = EDITIONS[currentEditionIndex];
+      if (lineIndex < 0 || lineIndex >= ed.scriptLines.length) return;
+      const utter = new SpeechSynthesisUtterance(ed.scriptLines[lineIndex]);
+      utter.lang = 'ar-SA';
+      utter.rate = playbackRate;
+      const voices = window.speechSynthesis.getVoices();
+      const arVoice = voices.find(v => v.lang.startsWith('ar'));
+      if (arVoice) utter.voice = arVoice;
+      const run = ++speechRun;
+      utter.onend = () => {
+        if (run !== speechRun || !isPlaying) return;
+        if (lineIndex + 1 >= ed.scriptLines.length) {
+          elapsedSec = getTotalDuration();
+          updateProgressUI();
+          return;
+        }
+        elapsedSec = ((lineIndex + 1) / ed.scriptLines.length) * getTotalDuration() + 0.01;
+        updateProgressUI();
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function updateProgressUI() {
+      const total = getTotalDuration();
+      const current = usingRealAudio ? realAudio.currentTime : elapsedSec;
+      const pct = Math.min(100, (current / total) * 100);
+
+      progressFill.style.width = pct + '%';
+      currentTimeLabel.textContent = formatTime(current);
+      heroTimer.textContent = formatTime(current);
+
+      const ed = EDITIONS[currentEditionIndex];
+      const lineCount = ed.scriptLines.length;
+      const lineIdx = Math.min(lineCount - 1, Math.floor((current / total) * lineCount));
+
+      if (isPlaying) {
+        if (lineIdx !== activeLineIdx) {
+          setActiveLine(lineIdx);
+          speakArabicLine(lineIdx);
+        }
+        // Animate waveform bars
+        waveBars.forEach((bar, i) => {
+          const jitter = Math.sin((current * 9) + i * 0.7) * 18;
+          const h = Math.max(12, Math.min(84, baseHeights[i] + jitter));
+          bar.style.height = h + 'px';
+        });
+      }
+
+      if (!usingRealAudio && current >= total) {
+        stopPlayback();
+      }
+    }
+
+    function startPlayback() {
+      if (isPlaying) return;
+      isPlaying = true;
+      heroPlayBtn.textContent = '❚❚';
+      studioPlayBtn.textContent = '❚❚';
+
+      if (usingRealAudio) {
+        realAudio.playbackRate = playbackRate;
+        realAudio.play();
+      } else {
+        const total = getTotalDuration();
+        const lineCount = EDITIONS[currentEditionIndex].scriptLines.length;
+        const startLine = Math.min(lineCount - 1, Math.floor((elapsedSec / total) * lineCount));
+        setActiveLine(startLine);
+        speakArabicLine(startLine);
+      }
+
+      timerInterval = setInterval(() => {
+        if (!usingRealAudio) {
+          // stay inside the current line until the voice finishes it
+          const total = getTotalDuration();
+          const count = EDITIONS[currentEditionIndex].scriptLines.length;
+          const lineEnd = ((activeLineIdx + 1) / count) * total - 0.05;
+          const next = elapsedSec + 0.2 * playbackRate;
+          elapsedSec = window.speechSynthesis && window.speechSynthesis.speaking ? Math.min(next, lineEnd) : next;
+        }
+        updateProgressUI();
+      }, 200);
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      speechRun++;
+      heroPlayBtn.textContent = '▶';
+      studioPlayBtn.textContent = '▶';
+      clearInterval(timerInterval);
+      if (usingRealAudio) {
+        realAudio.pause();
+      } else if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      waveBars.forEach((bar, i) => {
+        bar.style.height = baseHeights[i] + 'px';
+      });
+    }
+
+    function togglePlayback() {
+      if (isPlaying) {
+        stopPlayback();
+      } else {
+        if (!usingRealAudio && elapsedSec >= getTotalDuration()) {
+          elapsedSec = 0;
+          activeLineIdx = -1;
+        }
+        startPlayback();
+      }
+    }
+
+    function jumpToLine(lineIndex) {
+      const total = getTotalDuration();
+      const lineCount = EDITIONS[currentEditionIndex].scriptLines.length;
+      const targetSec = (lineIndex / lineCount) * total + 0.1;
+
+      if (usingRealAudio) {
+        realAudio.currentTime = targetSec;
+      } else {
+        elapsedSec = targetSec;
+      }
+      activeLineIdx = -1;
+      setActiveLine(lineIndex);
+      if (!isPlaying) {
+        startPlayback();
+      } else {
+        speakArabicLine(lineIndex);
+        updateProgressUI();
+      }
+    }
+
+    heroPlayBtn.addEventListener('click', togglePlayback);
+    studioPlayBtn.addEventListener('click', togglePlayback);
+
+    heroHearBtn.addEventListener('click', () => {
+      document.getElementById('episode').scrollIntoView({ behavior: 'smooth' });
+      if (!isPlaying) startPlayback();
+    });
+
+    progressTrack.addEventListener('click', (e) => {
+      const rect = progressTrack.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const targetSec = ratio * getTotalDuration();
+      if (usingRealAudio) {
+        realAudio.currentTime = targetSec;
+      } else {
+        elapsedSec = targetSec;
+      }
+      activeLineIdx = -1;
+      updateProgressUI();
+    });
+
+    speedBtn.addEventListener('click', () => {
+      const speeds = [1.0, 1.25, 1.5];
+      const next = speeds[(speeds.indexOf(playbackRate) + 1) % speeds.length];
+      playbackRate = next;
+      speedBtn.textContent = next.toFixed(2).replace('.00', '.0') + 'x';
+      if (usingRealAudio) {
+        realAudio.playbackRate = playbackRate;
+      }
+    });
+
+    // Use khabar-episode.wav automatically when it is deployed next to this page
+    function useRealAudio() {
+      if (usingRealAudio) return;
+      stopPlayback();
+      usingRealAudio = true;
+      elapsedSec = 0;
+      activeLineIdx = -1;
+      totalTimeLabel.textContent = formatTime(realAudio.duration);
+      document.getElementById('audioModeLabel').textContent = 'Episode audio';
+    }
+    realAudio.addEventListener('loadedmetadata', useRealAudio);
+    realAudio.addEventListener('ended', stopPlayback);
+    realAudio.src = 'khabar-episode.wav';
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    // Initialize first edition
+    renderEdition(0);
+  </script>
+</body>
+</html>

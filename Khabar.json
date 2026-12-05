@@ -1,0 +1,702 @@
+{
+  "name": "Khabar",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 12
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -960,
+        -176
+      ],
+      "id": "205747b4-54cc-4c1d-97b0-53268e562f38",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Settings"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -736,
+        -176
+      ],
+      "id": "26af5fe7-4932-4571-89e7-a2a700b2884f",
+      "name": "Read Settings"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1,
+          "mode": "list",
+          "cachedResultName": "Feeds"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "active",
+              "lookupValue": "yes"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -512,
+        -176
+      ],
+      "id": "7df83fdd-e7c1-4a87-bb13-9f78f738cfc2",
+      "name": "Read Feeds",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "url": "={{ $json[\"RSS link\"] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -288,
+        -176
+      ],
+      "id": "c8ef8eca-bb6d-4170-86f9-212255eb74b6",
+      "name": "RSS Read",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2,
+          "mode": "list",
+          "cachedResultName": "Episodes"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -48,
+        -208
+      ],
+      "id": "94d8306d-8c72-4605-9ae7-983fff506606",
+      "name": "Read Episodes",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. سحب البيانات من النودات السابقة\n// ملاحظة: لو اسم نود الـ RSS عندك \"RSS Read\" بدل \"Read Feed\" عدل الاسم في السطر الجاي\nlet rssItems = [];\ntry {\n  rssItems = $('Read Feed').all().map(item => item.json);\n} catch (e) {\n  rssItems = $('RSS Read').all().map(item => item.json);\n}\n\nconst pastEpisodes = $('Read Episodes').all().map(item => item.json);\n\n// دالة لتنظيف وتوحيد النص العربي واستخراج الكلمات المفتاحية المهمة\nfunction extractKeywords(text) {\n  if (!text) return [];\n  const stopWords = new Set([\n    'في', 'من', 'إلى', 'الى', 'على', 'عن', 'مع', 'هذا', 'هذه', 'التي', 'الذي',\n    'ان', 'أن', 'إن', 'كان', 'كانت', 'بعد', 'قبل', 'بين', 'حتى', 'أو', 'او',\n    'ثم', 'ما', 'لا', 'لم', 'لن', 'قد', 'كل', 'أي', 'اي', 'حول', 'ضد', 'خلال',\n    'عبر', 'نحو', 'منذ', 'عند', 'فوق', 'تحت', 'أمام', 'امام', 'وراء', 'بسبب',\n    'عاجل', 'فيديو', 'صور', 'شاهد', 'تفاصيل', 'اليوم', 'الآن', 'جديد', 'أخبار'\n  ]);\n\n  return text\n    .replace(/[^\\u0600-\\u06FFa-zA-Z0-9\\s]/g, ' ') // إزالة علامات الترقيم\n    .replace(/[أإآ]/g, 'ا') // توحيد الألف\n    .replace(/ى/g, 'ي')     // توحيد الياء\n    .replace(/ة/g, 'ه')     // توحيد التاء المربوطة\n    .split(/\\s+/)\n    .map(w => w.replace(/^ال/, '')) // إزالة \"ال\" التعريف للمقارنة الأدق\n    .filter(w => w.length > 2 && !stopWords.has(w));\n}\n\n// 2. استخراج عناوين وروابط الحلقات السابقة لمنع التكرار\nconst pastLinks = new Set();\nconst pastTitlesKeywords = [];\n\nfor (const ep of pastEpisodes) {\n  if (ep.links) {\n    ep.links.split(/[\\n,|]+/).forEach(l => {\n      const cleanLink = l.trim();\n      if (cleanLink) pastLinks.add(cleanLink);\n    });\n  }\n  if (ep.headlines) {\n    ep.headlines.split(/[\\n|]+/).forEach(h => {\n      const kw = extractKeywords(h);\n      if (kw.length > 0) pastTitlesKeywords.push(kw);\n    });\n  }\n}\n\n// 3. فلترة أخبار آخر 24 ساعة واستبعاد المكرر من الحلقات السابقة\nconst now = Date.now();\nconst ONE_DAY_MS = 24 * 60 * 60 * 1000;\nconst FRESH_MS = 6 * 60 * 60 * 1000; // يعتبر الخبر طازجاً جداً لو منشور خلال آخر 6 ساعات (+1 نقطة)\n\nconst validArticles = [];\n\nfor (const item of rssItems) {\n  const title = (item.title || '').trim();\n  const link = (item.link || '').trim();\n  if (!title || !link) continue;\n\n  // استبعاد لو الرابط اتنشر قبل كده\n  if (pastLinks.has(link)) continue;\n\n  // فحص تاريخ النشر (آخر 24 ساعة فقط)\n  const pubDateStr = item.isoDate || item.pubDate || item.date;\n  let pubTime = pubDateStr ? new Date(pubDateStr).getTime() : now;\n  if (isNaN(pubTime)) pubTime = now;\n\n  const ageMs = now - pubTime;\n  if (ageMs > ONE_DAY_MS) continue; // تخطي الأخبار الأقدم من 24 ساعة\n\n  const keywords = extractKeywords(title);\n  if (keywords.length === 0) continue;\n\n  // استبعاد لو الخبر اتغطى في حلقة سابقة (3 كلمات مشتركة أو أكتر)\n  const isRepeated = pastTitlesKeywords.some(pastKw => {\n    const shared = keywords.filter(w => pastKw.includes(w));\n    return shared.length >= 3;\n  });\n  if (isRepeated) continue;\n\n  // استخراج اسم المصدر من الرابط\n  let source = 'مصدر إخباري';\n  try {\n    source = new URL(link).hostname.replace(/^www\\./, '');\n  } catch (e) {}\n\n  validArticles.push({\n    title,\n    link,\n    snippet: (item.contentSnippet || item.content || item.summary || '').replace(/<[^>]*>?/gm, '').slice(0, 250).trim(),\n    pubTime,\n    isFresh: ageMs <= FRESH_MS,\n    keywords,\n    source\n  });\n}\n\n// 4. دمج الأخبار المتشابهة (Clusters) حسب قاعدة الـ Brief:\n// \"3 كلمات مشتركة على الأقل، ونصف طول العنوان الأقصر على الأقل\"\nconst clusters = [];\n\nfor (const article of validArticles) {\n  let matchedCluster = null;\n\n  for (const cluster of clusters) {\n    const sharedWords = article.keywords.filter(w => cluster.keywords.has(w));\n    const shorterLen = Math.min(article.keywords.length, cluster.baseKeywordsLen);\n    const halfShorter = Math.ceil(shorterLen / 2);\n\n    if (sharedWords.length >= 3 && sharedWords.length >= halfShorter) {\n      matchedCluster = cluster;\n      break;\n    }\n  }\n\n  if (matchedCluster) {\n    // منع احتساب نفس الموقع مرتين لنفس الخبر\n    if (!matchedCluster.sources.has(article.source)) {\n      matchedCluster.sources.add(article.source);\n      matchedCluster.articles.push(article);\n      article.keywords.forEach(w => matchedCluster.keywords.add(w));\n      if (article.isFresh) matchedCluster.hasFresh = true;\n    }\n  } else {\n    clusters.push({\n      mainTitle: article.title,\n      mainLink: article.link,\n      snippet: article.snippet,\n      keywords: new Set(article.keywords),\n      baseKeywordsLen: article.keywords.length,\n      sources: new Set([article.source]),\n      articles: [article],\n      hasFresh: article.isFresh\n    });\n  }\n}\n\n// 5. حساب النقاط (3 نقط لكل مصدر + 1 نقطة لو الخبر طازج) وترتيب الأخبار\nconst rankedStories = clusters\n  .map((c, index) => {\n    const sourcesCount = c.sources.size;\n    const score = (sourcesCount * 3) + (c.hasFresh ? 1 : 0);\n    return {\n      id: index + 1,\n      title: c.mainTitle,\n      link: c.mainLink,\n      snippet: c.snippet,\n      sources_count: sourcesCount,\n      sources: Array.from(c.sources),\n      score\n    };\n  })\n  .sort((a, b) => b.score - a.score)\n  .slice(0, 15); // إرسال أهم 15 قصة لـ Gemini ليختار منهم الـ 5 الكبار\n\n// 6. تجهيز الـ Prompt الجاهز لنود AI Pick & Write\nconst prompt = `أنت محرر أخبار ومذيع راديو محترف لبرنامج بودكاست يومي باللغة العربية الفصحى المبسطة باسم \"خبر\".\nأمامك قائمة بأهم الأخبار المجمعة والمرتبة حسب الأهمية (عدد المصادر التي غطتها):\n\n${JSON.stringify(rankedStories, null, 2)}\n\nالمطلوب منك:\n1. اختر أهم 5 قصص إخبارية مختلفة من القائمة أعلاه (أو العدد المتاح إذا كان أقل).\n2. اكتب سكريبت إذاعي صباحي متكامل وسلس باللغة العربية الفصحى الواضحة (مناسب للقراءة الصوتية TTS بدون رموز غريبة أو روابط أو إيموجي) يتراوح طوله بين 220 و 350 كلمة، يبدأ بتحية صباحية قصيرة، ثم يستعرض الأخبار الخمسة بأسلوب شيق وموجز، وينتهي بخاتمة قصيرة.\n3. أرجع النتيجة بصيغة JSON فقط بهذا الهيكل الدقيق:\n{\n  \"story_ids\": [1, 2, 3, 4, 5],\n  \"headlines\": [\"عنوان الخبر الأول\", \"عنوان الخبر الثاني\", \"عنوان الخبر الثالث\", \"عنوان الخبر الرابع\", \"عنوان الخبر الخامس\"],\n  \"links\": [\"رابط الخبر الأول\", \"رابط الخبر الثاني\", \"رابط الخبر الثالث\", \"رابط الخبر الرابع\", \"رابط الخبر الخامس\"],\n  \"script\": \"النص الكامل للسكريبت الإذاعي هنا...\"\n}`;\n\nreturn [\n  {\n    json: {\n      total_rss_read: rssItems.length,\n      valid_last_24h: validArticles.length,\n      stories: rankedStories,\n      prompt\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        192,
+        -192
+      ],
+      "id": "9633d78f-1b31-41fe-9220-de2120630f2a",
+      "name": "Pick Stories"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=YOUR_GEMINI_API_KEY",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": {{ JSON.stringify($json.prompt) }}\n        }\n      ]\n    }\n  ],\n  \"generationConfig\": {\n    \"responseMimeType\": \"application/json\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        416,
+        -192
+      ],
+      "id": "3a75b70a-fb8b-4541-9493-f21ee6ecb655",
+      "name": "Ai Pick & Write"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=YOUR_GEMINI_API_KEY",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": {{ JSON.stringify($json.script) }}\n        }\n      ]\n    }\n  ],\n  \"generationConfig\": {\n    \"responseModalities\": [\"AUDIO\"],\n    \"speechConfig\": {\n      \"voiceConfig\": {\n        \"prebuiltVoiceConfig\": {\n          \"voiceName\": \"Kore\"\n        }\n      }\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        864,
+        -192
+      ],
+      "id": "5dc5605a-9aa5-4867-83ab-6723356436ca",
+      "name": "AI Voice"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Extract the raw text response from the Gemini HTTP Request node\nconst rawText = $input.first().json?.candidates?.[0]?.content?.parts?.[0]?.text;\n\nif (!rawText) {\n  throw new Error('Check Script failed: Empty or missing response from Gemini.');\n}\n\n// 2. Clean potential markdown code fences (```json ... ```) and parse JSON\nconst cleanedText = rawText\n  .replace(/^```(?:json)?\\s*/i, '')\n  .replace(/\\s*```$/i, '')\n  .trim();\n\nlet parsed;\ntry {\n  parsed = JSON.parse(cleanedText);\n} catch (err) {\n  throw new Error(`Check Script failed: Invalid JSON format returned by Gemini (${err.message}).`);\n}\n\n// 3. Validate the required fields and story count (Brief rule: 5 valid stories)\nconst storyIds = Array.isArray(parsed.story_ids) ? parsed.story_ids : [];\nconst headlines = Array.isArray(parsed.headlines) ? parsed.headlines.map(h => String(h).trim()).filter(Boolean) : [];\nconst links = Array.isArray(parsed.links) ? parsed.links.map(l => String(l).trim()).filter(Boolean) : [];\nconst script = typeof parsed.script === 'string' ? parsed.script.trim() : '';\n\nif (headlines.length !== 5 || links.length !== 5) {\n  throw new Error(`Check Script failed: Expected 5 valid stories, got ${headlines.length} headlines and ${links.length} links.`);\n}\n\n// 4. Validate script word count (Brief rule: 180-420 words, otherwise stop episode)\nconst words = script.split(/\\s+/).filter(Boolean);\nconst wordCount = words.length;\n\nif (wordCount < 180 || wordCount > 420) {\n  throw new Error(`Check Script failed: Script word count is ${wordCount} (must be between 180 and 420 words).`);\n}\n\n// 5. Return clean, flat fields for AI Voice and Telegram/Sheets nodes\nreturn [\n  {\n    json: {\n      story_ids: storyIds,\n      headlines,\n      links,\n      script,\n      word_count: wordCount,\n      headlines_text: headlines.map((h, i) => `${i + 1}. ${h}`).join('\\n'),\n      links_text: links.join('\\n')\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        -192
+      ],
+      "id": "affff182-dd59-4f25-b1cd-3f3907e767ff",
+      "name": "Check Script"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. استخراج بيانات الصوت الخام (Base64 PCM) من نود AI Voice\nconst part = $input.first().json?.candidates?.[0]?.content?.parts?.[0];\nconst base64Audio = part?.inlineData?.data;\nconst mimeType = part?.inlineData?.mimeType || 'audio/L16;codec=pcm;rate=24000';\n\nif (!base64Audio) {\n  throw new Error('Make Audio failed: No audio data returned from Gemini TTS.');\n}\n\n// 2. استخراج معدل العينات (Sample Rate) وبناء الـ WAV Header\nconst rateMatch = mimeType.match(/rate=(\\d+)/i);\nconst sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;\nconst numChannels = 1; // Mono\nconst bitsPerSample = 16; // 16-bit PCM\n\nconst pcmBuffer = Buffer.from(base64Audio, 'base64');\nconst byteRate = (sampleRate * numChannels * bitsPerSample) / 8;\nconst blockAlign = (numChannels * bitsPerSample) / 8;\nconst dataSize = pcmBuffer.length;\n\nconst wavHeader = Buffer.alloc(44);\nwavHeader.write('RIFF', 0);\nwavHeader.writeUInt32LE(36 + dataSize, 4);\nwavHeader.write('WAVE', 8);\nwavHeader.write('fmt ', 12);\nwavHeader.writeUInt32LE(16, 16);\nwavHeader.writeUInt16LE(1, 20);\nwavHeader.writeUInt16LE(numChannels, 22);\nwavHeader.writeUInt32LE(sampleRate, 24);\nwavHeader.writeUInt32LE(byteRate, 28);\nwavHeader.writeUInt16LE(blockAlign, 32);\nwavHeader.writeUInt16LE(bitsPerSample, 34);\nwavHeader.write('data', 36);\nwavHeader.writeUInt32LE(dataSize, 40);\n\nconst wavBuffer = Buffer.concat([wavHeader, pcmBuffer]);\nconst durationSeconds = Math.round(dataSize / byteRate);\n\n// 3. تجهيز اسم الملف وتاريخ اليوم وبيانات السكريبت\nconst today = new Date().toISOString().split('T')[0];\nconst fileName = `Khabar_${today}.wav`;\nconst scriptData = $('Check Script').first().json;\n\n// 4. تنظيف الروابط وتنسيق الـ Caption أقل من 1024 حرف (حد تيليجرام)\nconst cleanLinks = (scriptData.links || []).map(l => String(l).split('?')[0]);\n\nconst formattedStories = (scriptData.headlines || []).map((h, i) => {\n  const link = cleanLinks[i] || '';\n  return `${i + 1}. ${h}\\n${link}`;\n}).join('\\n\\n');\n\nlet caption = `🎙️ نشرة خبر الصباحية (${today})\\n\\n${formattedStories}`;\n\nif (caption.length > 1020) {\n  caption = caption.slice(0, 1017) + '...';\n}\n\nconst binaryData = await this.helpers.prepareBinaryData(wavBuffer, fileName, 'audio/wav');\n\nreturn [\n  {\n    json: {\n      date: today,\n      title: `نشرة خبر الصباحية - ${today}`,\n      headlines: scriptData.headlines_text,\n      links: cleanLinks.join('\\n'),\n      seconds: durationSeconds,\n      caption\n    },\n    binary: {\n      data: binaryData\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        -192
+      ],
+      "id": "9b94abf0-4f71-4104-9f29-6c59b7092cbb",
+      "name": "Make Audio"
+    },
+    {
+      "parameters": {
+        "operation": "sendAudio",
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "binaryData": true,
+        "additionalFields": {
+          "caption": "={{ $json.caption }}"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1296,
+        -304
+      ],
+      "id": "7b9868ae-096b-44df-ac89-5aa9a55c6bac",
+      "name": "Send an audio file"
+    },
+    {
+      "parameters": {
+        "name": "={{ $json.title }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_DRIVE_FOLDER_ID"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1296,
+        -112
+      ],
+      "id": "8cb4e396-77e5-418a-98b4-43725f8472ed",
+      "name": "Upload file"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pull episode details from Make Audio and Check Script\nconst audioData = $('Make Audio').first().json || {};\nconst scriptData = $('Check Script').first().json || {};\n\nconst date = audioData.date || new Date().toISOString().split('T')[0];\nconst title = audioData.title || `نشرة خبر الصباحية - ${date}`;\n\n// Format headlines and links as clean multi-line strings for Google Sheets\nconst headlines = audioData.headlines\n  || (Array.isArray(scriptData.headlines) ? scriptData.headlines.map((h, i) => `${i + 1}. ${h}`).join('\\n') : '');\n\nconst links = audioData.links\n  || (Array.isArray(scriptData.links) ? scriptData.links.join('\\n') : '');\n\nconst seconds = audioData.seconds ?? 0;\n\nreturn [\n  {\n    json: {\n      Date: date,\n      title,\n      headlines,\n      links,\n      seconds\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1536,
+        -208
+      ],
+      "id": "9d59c242-92b5-41e0-97a3-54677ec6b6e0",
+      "name": "Episode Row"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2,
+          "mode": "list",
+          "cachedResultName": "Episodes"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "headlines",
+              "displayName": "headlines",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "links",
+              "displayName": "links",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "seconds",
+              "displayName": "seconds",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1760,
+        -208
+      ],
+      "id": "99d35e66-7d8f-4622-adc2-28de7a4993ab",
+      "name": "Add Episodes"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -816,
+        224
+      ],
+      "id": "bf56977f-3b43-4973-826d-027fe3e03276",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "const errData = $input.first().json || {};\nconst execution = errData.execution || {};\nconst errorObj = execution.error || errData.error || {};\n\nconst date = new Date().toISOString().replace('T', ' ').slice(0, 19);\nconst step = execution.lastNodeExecuted || errorObj.node?.name || 'Unknown Step';\nconst reason = errorObj.message || errorObj.description || 'Unknown error occurred';\nconst runLink = execution.url || 'No run URL available';\n\nreturn [\n  {\n    json: {\n      Date: date,\n      Step: step,\n      Reason: reason,\n      'Run Link': runLink\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -592,
+        224
+      ],
+      "id": "036176d8-6358-4a36-9fd8-67d456b91985",
+      "name": "Error Row"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Settings"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -144,
+        224
+      ],
+      "id": "993b4004-879c-41b0-a0da-4c0848fa7dca",
+      "name": "Alert Settings",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 3,
+          "mode": "list",
+          "cachedResultName": "Errors"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Step",
+              "displayName": "Step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Run Link",
+              "displayName": "Run Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -368,
+        224
+      ],
+      "id": "5dc38b28-3c0a-4807-81bf-fbfe8640e903",
+      "name": "Log Error"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Find admin_chat_id from Alert Settings\nconst settingsRows = $('Alert Settings').all().map(item => item.json);\nconst adminRow = settingsRows.find(r => String(r.Key || '').trim() === 'admin_chat_id');\nconst adminChatId = adminRow ? String(adminRow.Value).trim() : '';\n\nif (!adminChatId) {\n  throw new Error('Alert Text failed: admin_chat_id not found in Settings tab.');\n}\n\n// 2. Get formatted error details from Error Row\nconst errRow = $('Error Row').first().json;\n\nconst message = [\n  '🚨 *تنبيه خطأ في بودكاست خبر (Khabar)*',\n  '',\n  `*الخطوة (Step):* ${errRow.Step}`,\n  `*السبب (Reason):* ${errRow.Reason}`,\n  `*التوقيت:* ${errRow.Date}`,\n  `*رابط التشغيل:* ${errRow['Run Link']}`\n].join('\\n');\n\nreturn [\n  {\n    json: {\n      chat_id: adminChatId,\n      text: message\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        80,
+        224
+      ],
+      "id": "c9a7034b-0e60-4599-a98e-376f7177103c",
+      "name": "Alert Text"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        304,
+        224
+      ],
+      "id": "8cf3dd3c-fdaa-47f5-ba00-9aef17e14b34",
+      "name": "Alert Team"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Settings": {
+      "main": [
+        [
+          {
+            "node": "Read Feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Feeds": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Read Episodes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Episodes": {
+      "main": [
+        [
+          {
+            "node": "Pick Stories",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Stories": {
+      "main": [
+        [
+          {
+            "node": "Ai Pick & Write",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ai Pick & Write": {
+      "main": [
+        [
+          {
+            "node": "Check Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Voice": {
+      "main": [
+        [
+          {
+            "node": "Make Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Script": {
+      "main": [
+        [
+          {
+            "node": "AI Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make Audio": {
+      "main": [
+        [
+          {
+            "node": "Send an audio file",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Episode Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send an audio file": {
+      "main": [
+        [
+          {
+            "node": "Episode Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Episode Row": {
+      "main": [
+        [
+          {
+            "node": "Add Episodes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Error Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Row": {
+      "main": [
+        [
+          {
+            "node": "Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Error": {
+      "main": [
+        [
+          {
+            "node": "Alert Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Settings": {
+      "main": [
+        [
+          {
+            "node": "Alert Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Text": {
+      "main": [
+        [
+          {
+            "node": "Alert Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Africa/Cairo",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "nodeGroups": [],
+  "tags": []
+}
